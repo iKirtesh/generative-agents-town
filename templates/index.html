@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generative Agents Town - Virtual Sandbox Dashboard</title>
+    
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;1,300&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           1. CSS RESET & VARIABLE SYSTEM (HSL TOKENS)
+           ========================================== */
+        :root {
+            --bg-color: hsl(222, 47%, 7%);
+            --card-bg: rgba(17, 24, 39, 0.55);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-hover-border: rgba(255, 255, 255, 0.18);
+            --text-primary: hsl(210, 40%, 98%);
+            --text-secondary: hsl(215, 20%, 75%);
+            --text-muted: hsl(218, 12%, 55%);
+            
+            --neon-blue: hsl(195, 100%, 50%);
+            --neon-orange: hsl(24, 100%, 55%);
+            --neon-purple: hsl(280, 95%, 65%);
+            --neon-green: hsl(142, 85%, 50%);
+            --neon-pink: hsl(330, 100%, 60%);
+            
+            --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            
+            --glass-blur: blur(16px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, hsla(195, 100%, 50%, 0.04) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, hsla(280, 100%, 50%, 0.04) 0px, transparent 50%);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==========================================
+           2. HEADER & LAYOUT SECTIONS
+           ========================================== */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: rgba(10, 15, 28, 0.4);
+            backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--card-border);
+            z-index: 10;
+        }
+
+        .header-title-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .town-logo {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 1px;
+            font-family: var(--font-code);
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon-green);
+            animation: pulse-dot 1.8s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 12px var(--neon-green); }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Simulation Time Clock Overlay */
+        .clock-widget {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 16px;
+            border-radius: 12px;
+            font-family: var(--font-code);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--neon-orange);
+            box-shadow: inset 0 0 8px rgba(255, 140, 0, 0.1);
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 71px);
+            overflow: hidden;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Left Side: Map and Controls */
+        .map-section {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            height: 100%;
+        }
+
+        .map-wrapper {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            backdrop-filter: var(--glass-blur);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            min-height: 380px;
+        }
+
+        /* Right Side: Panels */
+        .control-section {
+            flex: 0.8;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+            overflow-y: auto;
+            scrollbar-width: thin;
+        }
+
+        /* ==========================================
+           3. INTERACTIVE SVG TOWN MAP
+           ========================================== */
+        svg.town-svg {
+            width: 100%;
+            height: 100%;
+            background-color: hsl(224, 38%, 9%);
+        }
+
+        /* Location Zones styled beautifully */
+        .location-zone {
+            fill: rgba(13, 20, 38, 0.8);
+            stroke-width: 1.5px;
+            rx: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .zone-park { stroke: var(--neon-purple); fill: rgba(147, 51, 234, 0.05); }
+        .zone-cafe { stroke: var(--neon-orange); fill: rgba(249, 115, 22, 0.05); }
+        .zone-office { stroke: var(--neon-blue); fill: rgba(6, 182, 212, 0.05); }
+        .zone-home { stroke: var(--neon-green); fill: rgba(34, 197, 94, 0.05); }
+        .zone-plaza { stroke: rgba(255,255,255,0.25); fill: rgba(255,255,255, 0.02); }
+
+        .location-zone:hover {
+            fill-opacity: 0.12;
+            stroke-width: 2px;
+            cursor: pointer;
+        }
+
+        /* Streets Paths */
+        .street-path {
+            stroke: hsl(223, 25%, 18%);
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .street-border {
+            stroke: hsl(223, 25%, 26%);
+            stroke-width: 8px;
+            fill: none;
+        }
+
+        .street-centerline {
+            stroke: hsl(45, 100%, 50%);
+            stroke-width: 0.5px;
+            stroke-dasharray: 2, 2;
+            fill: none;
+        }
+
+        /* Decorative Location Elements */
+        .building-label {
+            font-family: var(--font-main);
+            font-size: 2.8px;
+            font-weight: 700;
+            fill: #fff;
+            text-anchor: middle;
+            pointer-events: none;
+            letter-spacing: -0.1px;
+        }
+        .building-sublabel {
+            font-family: var(--font-main);
+            font-size: 1.8px;
+            fill: var(--text-muted);
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .map-grid-mesh {
+            stroke: rgba(255, 255, 255, 0.015);
+            stroke-width: 0.25px;
+        }
+
+        /* AGENTS AVATARS AND NODES */
+        .agent-group {
+            cursor: pointer;
+            transition: transform 1.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .agent-avatar-circle {
+            stroke: rgba(255, 255, 255, 0.8);
+            stroke-width: 0.8px;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+            transition: r 0.2s ease;
+        }
+
+        .agent-avatar-pulse {
+            fill: none;
+            stroke-width: 0.5px;
+            animation: radar-pulse 2s infinite;
+        }
+
+        @keyframes radar-pulse {
+            0% { r: 2.5px; opacity: 0.9; stroke-width: 0.8px; }
+            100% { r: 6.5px; opacity: 0; stroke-width: 0.1px; }
+        }
+
+        .agent-group:hover .agent-avatar-circle {
+            r: 3.2px;
+            stroke-width: 1.2px;
+            stroke: #fff;
+        }
+
+        .agent-map-label {
+            font-family: var(--font-main);
+            font-size: 2.2px;
+            font-weight: 800;
+            fill: #fff;
+            text-anchor: middle;
+            pointer-events: none;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+        }
+
+        /* Chat connection visual line */
+        .chat-laser-link {
+            stroke: var(--neon-pink);
+            stroke-width: 0.8px;
+            stroke-dasharray: 2, 2.5;
+            animation: dash-chat 1.5s linear infinite;
+        }
+
+        @keyframes dash-chat {
+            to { stroke-dashoffset: -10; }
+        }
+
+        .chat-bubble-map-icon {
+            fill: var(--neon-pink);
+            stroke: #fff;
+            stroke-width: 0.3px;
+            filter: drop-shadow(0 1px 4px rgba(236, 72, 153, 0.4));
+            animation: bounce-speech 1.2s ease-in-out infinite alternate;
+        }
+
+        @keyframes bounce-speech {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-1.5px); }
+        }
+
+        /* ==========================================
+           4. SIMULATION CONTROL PANEL
+           ========================================== */
+        .control-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            font-family: var(--font-main);
+            font-weight: 600;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.btn-primary {
+            background: linear-gradient(135deg, var(--neon-blue), hsl(200, 100%, 40%));
+            border: none;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25);
+        }
+
+        button.btn-primary:hover {
+            background: linear-gradient(135deg, hsl(195, 100%, 55%), hsl(200, 100%, 45%));
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4);
+        }
+
+        button.btn-accent {
+            background: linear-gradient(135deg, var(--neon-orange), hsl(20, 100%, 45%));
+            border: none;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+        }
+
+        button.btn-accent:hover {
+            box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+        }
+
+        .speed-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.25);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+        }
+
+        .speed-btn {
+            padding: 5px 12px;
+            border: none;
+            background: transparent;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 6px;
+            color: var(--text-muted);
+        }
+
+        .speed-btn.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--neon-blue);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        /* ==========================================
+           5. AGENT INSPECTOR SIDEBAR PANEL
+           ========================================== */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            backdrop-filter: var(--glass-blur);
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: border-color 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: var(--card-hover-border);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 12px;
+        }
+
+        .panel-header h2 {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Agent Selection Badges top list */
+        .agent-pills {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .agent-pill {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .agent-pill.active {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--active-color, var(--neon-blue));
+            color: #fff;
+            box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.05);
+        }
+
+        .agent-inspector-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .inspector-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .inspector-portrait {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 800;
+            color: #fff;
+            background: var(--active-color, var(--neon-blue));
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            border: 2px solid rgba(255,255,255,0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        .inspector-name-desc h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .inspector-name-desc p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .inspector-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 10px 14px;
+        }
+
+        .inspector-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .inspector-value {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.4;
+        }
+
+        .inspector-value-active {
+            color: var(--active-color, var(--neon-blue));
+            font-weight: 700;
+        }
+
+        /* Agenda Timeline Layout */
+        .timeline-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .timeline-item.active {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.08);
+            border-left: 3px solid var(--active-color, var(--neon-blue));
+        }
+
+        .timeline-time {
+            font-family: var(--font-code);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            width: 42px;
+            margin-top: 1px;
+        }
+
+        .timeline-item.active .timeline-time {
+            color: var(--active-color, var(--neon-blue));
+        }
+
+        .timeline-content {
+            flex: 1;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .timeline-loc-badge {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+            color: #fff;
+        }
+
+        /* Memories Scroll Panel */
+        .memories-feed {
+            max-height: 150px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            scrollbar-width: thin;
+            font-family: var(--font-code);
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .memory-bubble {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            padding: 6px 10px;
+            border-left: 2px solid rgba(255, 255, 255, 0.15);
+            line-height: 1.4;
+        }
+
+        /* ==========================================
+           6. LOGS FEED & EVENT INJECTOR PANELS
+           ========================================== */
+        .logs-section {
+            flex: 0.65;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 220px;
+        }
+
+        .logs-feed {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            font-family: var(--font-code);
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 4px;
+        }
+
+        .log-entry {
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            padding: 8px 12px;
+            line-height: 1.4;
+            animation: fade-in-log 0.2s ease-out;
+        }
+
+        @keyframes fade-in-log {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Environmental Event Injector Console */
+        .injector-bar {
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 6px;
+        }
+
+        .injector-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-family: var(--font-main);
+            font-size: 13px;
+            padding-left: 10px;
+        }
+
+        .injector-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* ==========================================
+           7. ACTIVE DIALOGUE POPUP INTERACTION
+           ========================================== */
+        .dialogue-modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 7, 12, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .dialogue-modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .dialogue-card {
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid var(--neon-pink);
+            box-shadow: 0 15px 40px rgba(236, 72, 153, 0.2);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 580px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .dialogue-modal-backdrop.active .dialogue-card {
+            transform: scale(1);
+        }
+
+        .dialogue-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 12px;
+        }
+
+        .dialogue-header h3 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--neon-pink);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dialogue-location {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: rgba(236, 72, 153, 0.15);
+            color: var(--neon-pink);
+            padding: 3px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .dialogue-bubbles {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 4px;
+            scrollbar-width: thin;
+        }
+
+        .speech-bubble {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            line-height: 1.4;
+            font-size: 13px;
+        }
+
+        .speech-bubble.left {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-top-left-radius: 2px;
+        }
+
+        .speech-bubble.right {
+            align-self: flex-end;
+            background: hsla(220, 100%, 40%, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-top-right-radius: 2px;
+        }
+
+        .speech-speaker {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .speech-bubble.left .speech-speaker { color: var(--neon-blue); }
+        .speech-bubble.right .speech-speaker { color: var(--neon-orange); }
+
+        .speech-text {
+            color: var(--text-primary);
+        }
+
+        /* Scrollbar styles override */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+       TOP GLOBAL HEADER
+       ========================================== -->
+    <header>
+        <div class="header-title-area">
+            <div class="town-logo">🏘️</div>
+            <div class="header-title">
+                <h1>Oakwood Haven</h1>
+                <p id="backend-mode-badge">⚡ STATEFUL SIMULATION GRAPH</p>
+            </div>
+        </div>
+        
+        <div class="clock-widget" id="simulation-clock">
+            🕰️ 08:00 AM
+        </div>
+        
+        <div class="connection-status">
+            <div class="status-dot"></div>
+            <span>SSE Active</span>
+        </div>
+    </header>
+
+    <!-- ==========================================
+       MAIN WEB WORKSPACE
+       ========================================== -->
+    <main class="main-container">
+        
+        <!-- Map and Simulation Speed Control Section -->
+        <section class="map-section">
+            <div class="map-wrapper">
+                <!-- SVG map rendering vector roads and boundaries -->
+                <svg class="town-svg" viewBox="0 0 100 100" id="town-canvas">
+                    <defs>
+                        <!-- Glow Filters -->
+                        <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="1.5" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                        <filter id="glow-orange" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="1.5" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+
+                    <!-- Background Grid mesh lines -->
+                    <g>
+                        <line x1="0" y1="10" x2="100" y2="10" class="map-grid-mesh" />
+                        <line x1="0" y1="20" x2="100" y2="20" class="map-grid-mesh" />
+                        <line x1="0" y1="30" x2="100" y2="30" class="map-grid-mesh" />
+                        <line x1="0" y1="40" x2="100" y2="40" class="map-grid-mesh" />
+                        <line x1="0" y1="50" x2="100" y2="50" class="map-grid-mesh" />
+                        <line x1="0" y1="60" x2="100" y2="60" class="map-grid-mesh" />
+                        <line x1="0" y1="70" x2="100" y2="70" class="map-grid-mesh" />
+                        <line x1="0" y1="80" x2="100" y2="80" class="map-grid-mesh" />
+                        <line x1="0" y1="90" x2="100" y2="90" class="map-grid-mesh" />
+                        
+                        <line x1="10" y1="0" x2="10" y2="100" class="map-grid-mesh" />
+                        <line x1="20" y1="0" x2="20" y2="100" class="map-grid-mesh" />
+                        <line x1="30" y1="0" x2="30" y2="100" class="map-grid-mesh" />
+                        <line x1="40" y1="0" x2="40" y2="100" class="map-grid-mesh" />
+                        <line x1="50" y1="0" x2="50" y2="100" class="map-grid-mesh" />
+                        <line x1="60" y1="0" x2="60" y2="100" class="map-grid-mesh" />
+                        <line x1="70" y1="0" x2="70" y2="100" class="map-grid-mesh" />
+                        <line x1="80" y1="0" x2="80" y2="100" class="map-grid-mesh" />
+                        <line x1="90" y1="0" x2="90" y2="100" class="map-grid-mesh" />
+                    </g>
+
+                    <!-- Street Grid Paths -->
+                    <g>
+                        <!-- Main Street (Horizontal cross road) -->
+                        <line x1="20" y1="50" x2="80" y2="50" class="street-border" />
+                        <line x1="20" y1="50" x2="80" y2="50" class="street-path" stroke-width="6" />
+                        <line x1="20" y1="50" x2="80" y2="50" class="street-centerline" />
+
+                        <!-- Center Street (Vertical cross road) -->
+                        <line x1="50" y1="20" x2="50" y2="80" class="street-border" />
+                        <line x1="50" y1="20" x2="50" y2="80" class="street-path" stroke-width="6" />
+                        <line x1="50" y1="20" x2="50" y2="80" class="street-centerline" />
+
+                        <!-- Secondary access lanes -->
+                        <line x1="20" y1="20" x2="20" y2="80" class="street-border" />
+                        <line x1="20" y1="20" x2="20" y2="80" class="street-path" stroke-width="4" />
+                        
+                        <line x1="80" y1="20" x2="80" y2="80" class="street-border" />
+                        <line x1="80" y1="20" x2="80" y2="80" class="street-path" stroke-width="4" />
+                    </g>
+
+                    <!-- Decorative Buildings/Zones boxes -->
+                    <g>
+                        <!-- Top-Left: Serenity Park -->
+                        <rect x="8" y="8" width="24" height="24" class="location-zone zone-park" onclick="inspectLocation('Park')" />
+                        <text x="20" y="18" class="building-label">Serenity Park</text>
+                        <text x="20" y="22" class="building-sublabel">🌳 Wellness & Yoga</text>
+
+                        <!-- Top-Right: Sweet Delights Cafe -->
+                        <rect x="68" y="8" width="24" height="24" class="location-zone zone-cafe" onclick="inspectLocation('Cafe')" />
+                        <text x="80" y="18" class="building-label">Sweet Delights</text>
+                        <text x="80" y="22" class="building-sublabel">☕ Café & Writing</text>
+
+                        <!-- Bottom-Left: Oakwood Haven Home -->
+                        <rect x="8" y="68" width="24" height="24" class="location-zone zone-home" onclick="inspectLocation('Home')" />
+                        <text x="20" y="78" class="building-label">Oakwood Haven</text>
+                        <text x="20" y="82" class="building-sublabel">🏡 Residential Cottages</text>
+
+                        <!-- Bottom-Right: Apex Tech Office -->
+                        <rect x="68" y="68" width="24" height="24" class="location-zone zone-office" onclick="inspectLocation('Office')" />
+                        <text x="80" y="78" class="building-label">Apex Tech</text>
+                        <text x="80" y="82" class="building-sublabel">💻 Software Lab</text>
+
+                        <!-- Center: Plaza -->
+                        <rect x="44" y="44" width="12" height="12" class="location-zone zone-plaza" onclick="inspectLocation('Plaza')" />
+                        <text x="50" y="51" class="building-label" style="font-size: 2px;">Plaza</text>
+                    </g>
+
+                    <!-- Active dialogue laser link container -->
+                    <g id="map-interaction-links"></g>
+
+                    <!-- Dynamic Agent Avatars container -->
+                    <g id="map-agent-avatars"></g>
+                </svg>
+            </div>
+            
+            <!-- Controls bar -->
+            <div class="control-bar">
+                <div class="control-buttons">
+                    <button class="btn-primary" id="btn-step" onclick="triggerStep()">
+                        <span>▶️</span> Run Step
+                    </button>
+                    <button class="btn-accent" id="btn-toggle-auto" onclick="toggleAutoPlay()">
+                        <span>🔄</span> Auto Step
+                    </button>
+                    <button id="btn-reset" onclick="triggerReset()">
+                        <span>↩️</span> Reset
+                    </button>
+                </div>
+                
+                <div class="speed-controls">
+                    <button class="speed-btn active" id="speed-1x" onclick="setSpeed(1.5, '1x')">1x</button>
+                    <button class="speed-btn" id="speed-2x" onclick="setSpeed(0.8, '2x')">2x</button>
+                    <button class="speed-btn" id="speed-5x" onclick="setSpeed(0.3, '5x')">5x</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side: Details Inspector -->
+        <section class="control-section">
+            
+            <!-- Agent Selection Pills and Info -->
+            <div class="glass-card">
+                <div class="panel-header">
+                    <h2>🔍 Agent Inspector</h2>
+                    <span id="active-agent-location-badge" style="font-size:10px; font-weight:700; color:var(--neon-blue);">🏡 HOME</span>
+                </div>
+                
+                <div class="agent-pills">
+                    <div class="agent-pill active" id="pill-Alice" onclick="selectAgent('Alice')" style="--active-color: var(--neon-blue);">Alice</div>
+                    <div class="agent-pill" id="pill-Bob" onclick="selectAgent('Bob')" style="--active-color: var(--neon-orange);">Bob</div>
+                    <div class="agent-pill" id="pill-Charlie" onclick="selectAgent('Charlie')" style="--active-color: var(--neon-purple);">Charlie</div>
+                </div>
+                
+                <div class="agent-inspector-detail" id="agent-inspector-card">
+                    <!-- Dynamic details populated by JS -->
+                    <div class="inspector-meta">
+                        <div class="inspector-portrait" id="inspector-initial">A</div>
+                        <div class="inspector-name-desc">
+                            <h3 id="inspector-name">Alice</h3>
+                            <p id="inspector-description">An ambitious software engineer...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="inspector-box">
+                        <div class="inspector-label">Active Status</div>
+                        <div class="inspector-value inspector-value-active" id="inspector-activity">
+                            Coding a stateful multi-agent system.
+                        </div>
+                    </div>
+
+                    <div class="inspector-box">
+                        <div class="inspector-label">Daily Agenda & Timeline</div>
+                        <div class="timeline-container" id="inspector-agenda-timeline">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="inspector-box">
+                        <div class="inspector-label">Agent Cognitive Memories</div>
+                        <div class="memories-feed" id="inspector-memories">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs & Injections Panel -->
+            <div class="glass-card logs-section">
+                <div class="panel-header">
+                    <h2>📋 Town Event Feeds</h2>
+                </div>
+                
+                <!-- System and movement logs -->
+                <div class="logs-feed" id="system-logs-feed">
+                    <div class="log-entry">🌅 Welcome to Oakwood Haven! Press "Run Step" or "Auto Step" to animate the community.</div>
+                </div>
+                
+                <!-- Environment rumor/event injector -->
+                <div class="injector-bar">
+                    <input type="text" class="injector-input" id="event-injector-input" placeholder="Type environmental event, e.g., 'A sudden rainstorm starts'" onkeydown="if(event.key === 'Enter') injectEvent()">
+                    <button class="btn-primary" onclick="injectEvent()" style="padding: 6px 12px; font-size:11px; border-radius:8px;">Inject</button>
+                </div>
+            </div>
+            
+        </section>
+        
+    </main>
+
+    <!-- ==========================================
+       ACTIVE DIALOGUE MODAL POPUP
+       ========================================== -->
+    <div class="dialogue-modal-backdrop" id="dialogue-overlay">
+        <div class="dialogue-card">
+            <div class="dialogue-header">
+                <h3>💬 Social Interaction</h3>
+                <span class="dialogue-location" id="dialogue-loc-label">SWEET DELIGHTS CAFE</span>
+            </div>
+            
+            <div class="dialogue-bubbles" id="dialogue-container">
+                <!-- Dynamically populated dialogue speakers -->
+            </div>
+            
+            <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                <button class="btn-primary" onclick="closeDialogue()">Acknowledge & Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+       JAVASCRIPT DYNAMIC INTEGRATION
+       ========================================== -->
+    <script>
+        // Global State variables
+        let selectedAgentName = "Alice";
+        let autoPlayIntervalId = null;
+        let autoPlaySpeedSeconds = 1.5;
+        let isAutoPlayActive = false;
+        
+        let simState = null;
+        const locationsMap = {
+            "Home": "Oakwood Haven (Home)",
+            "Cafe": "Sweet Delights Cafe",
+            "Office": "Apex Tech Office",
+            "Park": "Serenity Park",
+            "Plaza": "Town Plaza"
+        };
+        
+        // Portrait HSL styling matching active indicators
+        const agentThemes = {
+            "Alice": "hsl(195, 100%, 45%)",
+            "Bob": "hsl(24, 100%, 50%)",
+            "Charlie": "hsl(280, 100%, 65%)"
+        };
+
+        // Initialize connection and pull data
+        window.addEventListener("DOMContentLoaded", () => {
+            fetchConfig();
+            fetchState();
+        });
+
+        // Config fetch
+        function fetchConfig() {
+            fetch("/api/config")
+                .then(res => res.json())
+                .then(data => {
+                    const badge = document.getElementById("backend-mode-badge");
+                    badge.innerText = `⚡ ${data.mode.toUpperCase()}`;
+                })
+                .catch(err => console.error("Config fetch error:", err));
+        }
+
+        // Fetch State and Redraw UI
+        function fetchState() {
+            fetch("/api/state")
+                .then(res => res.json())
+                .then(data => {
+                    simState = data;
+                    updateUI();
+                })
+                .catch(err => console.error("State retrieval error:", err));
+        }
+
+        // Toggles continuous stepping
+        function toggleAutoPlay() {
+            const btn = document.getElementById("btn-toggle-auto");
+            if (isAutoPlayActive) {
+                // Pause
+                clearInterval(autoPlayIntervalId);
+                autoPlayIntervalId = null;
+                isAutoPlayActive = false;
+                btn.innerHTML = `<span>🔄</span> Auto Step`;
+                btn.classList.remove("btn-accent");
+                addLogEntry("⚙️ Simulation paused.");
+            } else {
+                // Play
+                isAutoPlayActive = true;
+                btn.innerHTML = `<span>⏸️</span> Pause Auto`;
+                btn.classList.add("btn-accent");
+                addLogEntry(`⚙️ Simulation started auto ticks at ${autoPlaySpeedSeconds}s intervals.`);
+                triggerAutoStepTick();
+            }
+        }
+
+        function triggerAutoStepTick() {
+            if (!isAutoPlayActive) return;
+            triggerStep(() => {
+                // Schedule next tick
+                autoPlayIntervalId = setTimeout(triggerAutoStepTick, autoPlaySpeedSeconds * 1000);
+            });
+        }
+
+        // Adjust frequency/speed
+        function setSpeed(sec, id) {
+            autoPlaySpeedSeconds = sec;
+            
+            // Toggle active styles on buttons
+            document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(`speed-${id}`).classList.add("active");
+            
+            if (isAutoPlayActive) {
+                // Restart timer with new interval
+                clearTimeout(autoPlayIntervalId);
+                triggerAutoStepTick();
+            }
+        }
+
+        // Ticks simulation via backend graph trigger
+        function triggerStep(callback = null) {
+            const stepBtn = document.getElementById("btn-step");
+            stepBtn.disabled = true;
+            
+            fetch("/api/step", { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    simState = data;
+                    updateUI();
+                    
+                    // Flush log events
+                    if (data.events && data.events.length > 0) {
+                        data.events.forEach(e => addLogEntry(e));
+                    }
+                    
+                    // Check for dialogue overlap
+                    if (data.conversations && data.conversations.length > 0) {
+                        // Pause AutoPlay to let user read the dialog
+                        if (isAutoPlayActive) {
+                            toggleAutoPlay();
+                        }
+                        showDialogueModal(data.conversations[0]);
+                    }
+                    
+                    stepBtn.disabled = false;
+                    if (callback) callback();
+                })
+                .catch(err => {
+                    console.error("Step execution error:", err);
+                    stepBtn.disabled = false;
+                    if (callback) callback();
+                });
+        }
+
+        // Injects environment news/events
+        function injectEvent() {
+            const input = document.getElementById("event-injector-input");
+            const text = input.value.trim();
+            if (!text) return;
+            
+            addLogEntry(`⚡ Injecting: "${text}"...`);
+            input.value = "";
+            
+            fetch("/api/inject", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ event: text })
+            })
+            .then(res => res.json())
+            .then(data => {
+                simState = data;
+                updateUI();
+                if (data.events && data.events.length > 0) {
+                    data.events.forEach(e => addLogEntry(e));
+                }
+            })
+            .catch(err => console.error("Injection error:", err));
+        }
+
+        // Resets simulation morning state
+        function triggerReset() {
+            if (isAutoPlayActive) {
+                toggleAutoPlay();
+            }
+            fetch("/api/reset", { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                    simState = data;
+                    document.getElementById("system-logs-feed").innerHTML = "";
+                    addLogEntry("🌅 Simulation successfully reset to 08:00 AM.");
+                    updateUI();
+                })
+                .catch(err => console.error("Reset execution error:", err));
+        }
+
+        // Updates entire UI components
+        function updateUI() {
+            if (!simState) return;
+            
+            // 1. Clock updates
+            document.getElementById("simulation-clock").innerText = `🕰️ ${simState.time_str}`;
+            
+            // 2. Refresh Agent Avatars positions on SVG map
+            drawMapAgents();
+            
+            // 3. Highlight/draw map active interactions
+            drawMapInteractions();
+            
+            // 4. Update Sidebar details
+            populateInspectorPanel();
+        }
+
+        // Draws agent coordinate transformations with transitions
+        function drawMapAgents() {
+            const container = document.getElementById("map-agent-avatars");
+            container.innerHTML = "";
+            
+            if (!simState || !simState.agents) return;
+            
+            Object.values(simState.agents).forEach(agent => {
+                const cx = agent.coords[0];
+                const cy = agent.coords[1];
+                
+                // Group element
+                const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                g.setAttribute("class", "agent-group");
+                g.setAttribute("id", `map-agent-${agent.name}`);
+                g.setAttribute("transform", `translate(${cx}, ${cy})`);
+                g.onclick = () => selectAgent(agent.name);
+                
+                // Pulsing pathing indicator when moving
+                if (agent.waypoints && agent.waypoints.length > 0) {
+                    const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    pulse.setAttribute("class", "agent-avatar-pulse");
+                    pulse.setAttribute("cx", "0");
+                    pulse.setAttribute("cy", "0");
+                    pulse.setAttribute("stroke", agent.avatar_color);
+                    g.appendChild(pulse);
+                }
+                
+                // Core circle
+                const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                c.setAttribute("class", "agent-avatar-circle");
+                c.setAttribute("cx", "0");
+                c.setAttribute("cy", "0");
+                c.setAttribute("r", "2.8");
+                c.setAttribute("fill", agent.avatar_color);
+                
+                // Glowing border if selected
+                if (agent.name === selectedAgentName) {
+                    c.setAttribute("stroke", "#ffffff");
+                    c.setAttribute("stroke-width", "1.2");
+                    c.setAttribute("r", "3.2");
+                }
+                
+                // Floating label
+                const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                txt.setAttribute("class", "agent-map-label");
+                txt.setAttribute("x", "0");
+                txt.setAttribute("y", "-4.5");
+                txt.textContent = agent.name;
+                
+                g.appendChild(c);
+                g.appendChild(txt);
+                container.appendChild(g);
+            });
+        }
+
+        // Visualizes conversational bridges on map
+        function drawMapInteractions() {
+            const container = document.getElementById("map-interaction-links");
+            container.innerHTML = "";
+            
+            if (!simState || !simState.conversations) return;
+            
+            simState.conversations.forEach(c => {
+                const agentA = simState.agents[c.agent_a];
+                const agentB = simState.agents[c.agent_b];
+                
+                if (agentA && agentB) {
+                    const ax = agentA.coords[0];
+                    const ay = agentA.coords[1];
+                    const bx = agentB.coords[0];
+                    const by = agentB.coords[1];
+                    
+                    // Draw dotted visual neon bridge line
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("class", "chat-laser-link");
+                    line.setAttribute("x1", ax);
+                    line.setAttribute("y1", ay);
+                    line.setAttribute("x2", bx);
+                    line.setAttribute("y2", by);
+                    container.appendChild(line);
+                    
+                    // Draw floating speech bubble icon at center
+                    const cx = (ax + bx) / 2;
+                    const cy = (ay + by) / 2 - 2.5;
+                    
+                    const bubble = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    bubble.setAttribute("class", "chat-bubble-map-icon");
+                    // Dynamic small vector bubble path
+                    bubble.setAttribute("d", `M ${cx-2} ${cy-1.5} h 4 a 1 1 0 0 1 1 1 v 2 a 1 1 0 0 1 -1 1 h -1.5 l -1.5 1.5 v -1.5 h -1 a 1 1 0 0 1 -1 -1 v -2 a 1 1 0 0 1 1 -1 z`);
+                    container.appendChild(bubble);
+                }
+            });
+        }
+
+        // Side inspection panel data populate
+        function selectAgent(name) {
+            selectedAgentName = name;
+            
+            // Toggle active pill classes
+            document.querySelectorAll(".agent-pill").forEach(p => p.classList.remove("active"));
+            document.getElementById(`pill-${name}`).classList.add("active");
+            
+            updateUI();
+        }
+
+        function inspectLocation(locKey) {
+            const locName = locationsMap[locKey];
+            addLogEntry(`🔍 Inspected ${locName}. Coordinate Node: (${LOCATIONS[locKey].coords[0]}, ${LOCATIONS[locKey].coords[1]})`);
+        }
+
+        function populateInspectorPanel() {
+            if (!simState || !simState.agents) return;
+            const agent = simState.agents[selectedAgentName];
+            if (!agent) return;
+            
+            // Adjust card HSL themes
+            const activeColor = agentThemes[selectedAgentName];
+            const card = document.getElementById("agent-inspector-card");
+            card.style.setProperty("--active-color", activeColor);
+            
+            document.getElementById("active-agent-location-badge").innerText = agent.location.toUpperCase();
+            document.getElementById("active-agent-location-badge").style.color = activeColor;
+            
+            document.getElementById("inspector-initial").innerText = selectedAgentName[0];
+            document.getElementById("inspector-name").innerText = selectedAgentName;
+            document.getElementById("inspector-description").innerText = agent.description;
+            
+            document.getElementById("inspector-activity").innerText = agent.activity;
+            
+            // Populate timeline agenda items
+            const timeline = document.getElementById("inspector-agenda-timeline");
+            timeline.innerHTML = "";
+            
+            // Sort agenda keys chronologically
+            const sortedTimes = Object.keys(agent.agenda).sort();
+            
+            // Helper to see which agenda is active based on time
+            let activeIdx = -1;
+            const currentMin = simState.time % 1440;
+            
+            for (let i = 0; i < sortedTimes.length; i++) {
+                const tStr = sortedTimes[i];
+                const blockMin = time_str_to_minutes(tStr);
+                if (currentMin >= blockMin) {
+                    activeIdx = i;
+                }
+            }
+            if (activeIdx === -1) {
+                // Overflow fallback (night blocks)
+                activeIdx = sortedTimes.length - 1;
+            }
+            
+            sortedTimes.forEach((timeKey, idx) => {
+                const block = agent.agenda[timeKey];
+                const isActive = (idx === activeIdx);
+                
+                const item = document.createElement("div");
+                item.className = `timeline-item ${isActive ? 'active' : ''}`;
+                
+                const timeLabel = document.createElement("div");
+                timeLabel.className = "timeline-time";
+                timeLabel.innerText = timeKey;
+                
+                const contentArea = document.createElement("div");
+                contentArea.className = "timeline-content";
+                
+                const badge = document.createElement("span");
+                badge.className = "timeline-loc-badge";
+                badge.innerText = block.location;
+                // Set badge color matching zones
+                if (block.location === "Home") badge.style.background = "var(--neon-green)";
+                else if (block.location === "Cafe") badge.style.background = "var(--neon-orange)";
+                else if (block.location === "Office") badge.style.background = "var(--neon-blue)";
+                else if (block.location === "Park") badge.style.background = "var(--neon-purple)";
+                else badge.style.background = "gray";
+                
+                const actDesc = document.createElement("div");
+                actDesc.style.marginTop = "3px";
+                actDesc.innerText = block.activity;
+                
+                contentArea.appendChild(badge);
+                contentArea.appendChild(actDesc);
+                item.appendChild(timeLabel);
+                item.appendChild(contentArea);
+                timeline.appendChild(item);
+            });
+            
+            // Populate memories
+            const memoriesFeed = document.getElementById("inspector-memories");
+            memoriesFeed.innerHTML = "";
+            
+            if (agent.memories && agent.memories.length > 0) {
+                // Chronological reverse (latest at top)
+                [...agent.memories].reverse().forEach(m => {
+                    const bubble = document.createElement("div");
+                    bubble.className = "memory-bubble";
+                    bubble.innerText = m;
+                    memoriesFeed.appendChild(bubble);
+                });
+            } else {
+                memoriesFeed.innerHTML = `<div style="color:var(--text-muted); font-style:italic;">No memories consolidated yet.</div>`;
+            }
+        }
+
+        // Live Log feeds append
+        function addLogEntry(message) {
+            const feed = document.getElementById("system-logs-feed");
+            const entry = document.createElement("div");
+            entry.className = "log-entry";
+            entry.innerText = message;
+            feed.appendChild(entry);
+            
+            // Auto scroll
+            feed.scrollTop = feed.scrollHeight;
+        }
+
+        // Displays detailed dialogue overlays
+        function showDialogueModal(conv) {
+            const overlay = document.getElementById("dialogue-overlay");
+            document.getElementById("dialogue-loc-label").innerText = conv.location.toUpperCase();
+            
+            const container = document.getElementById("dialogue-container");
+            container.innerHTML = "";
+            overlay.classList.add("active");
+            
+            // Print bubbles with delay
+            let turnIndex = 0;
+            
+            function printNextBubble() {
+                if (turnIndex >= conv.lines.length) return;
+                const turn = conv.lines[turnIndex];
+                
+                const bubble = document.createElement("div");
+                const side = (turnIndex % 2 === 0) ? "left" : "right";
+                bubble.className = `speech-bubble ${side}`;
+                
+                const speakerLabel = document.createElement("div");
+                speakerLabel.className = "speech-speaker";
+                speakerLabel.innerText = turn.speaker;
+                
+                const textLabel = document.createElement("div");
+                textLabel.className = "speech-text";
+                textLabel.innerText = turn.text;
+                
+                bubble.appendChild(speakerLabel);
+                bubble.appendChild(textLabel);
+                container.appendChild(bubble);
+                
+                // Scroll container
+                container.scrollTop = container.scrollHeight;
+                
+                turnIndex++;
+                // 800ms offset per bubble print for typewriter feeling
+                setTimeout(printNextBubble, 1100);
+            }
+            
+            printNextBubble();
+        }
+
+        function closeDialogue() {
+            document.getElementById("dialogue-overlay").classList.remove("active");
+            addLogEntry("⚙️ Dialogue concluded. Resume auto steps if enabled.");
+        }
+
+        // Time calculations helper
+        function time_str_to_minutes(s) {
+            const parts = s.split(":");
+            return parseInt(parts[0]) * 60 + parseInt(parts[1]);
+        }
+    </script>
+</body>
+</html>
